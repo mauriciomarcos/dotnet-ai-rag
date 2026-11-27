@@ -1,0 +1,141 @@
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.app-header {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem 0 1.1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.product {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.product-name {
+    font-weight: 600;
+}
+
+.product-sep {
+    color: var(--muted);
+}
+
+.product-area {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.org {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.org strong {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.header-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+}
+
+.header-chip.ok {
+    color: #42be65;
+    border-color: color-mix(in srgb, #42be65 35%, var(--border));
+}
+
+.header-chip.bad {
+    color: #ff8389;
+    border-color: color-mix(in srgb, #ff8389 35%, var(--border));
+}
+
+.chip-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.icon-btn {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 0;
+}
+
+.icon-btn svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.icon-btn:hover {
+    background: var(--surface-hover);
+}
+
+.icon-btn.avatar {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: #4589ff;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.app-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.app-content {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem 1.5rem 2rem;
+    overflow: auto;
+}
+
+@media (max-width: 900px) {
+    .org {
+        display: none;
+    }
+
+    .app-content {
+        padding: 1rem;
+    }
+}

@@ -1,0 +1,79 @@
+﻿@page "/"
+
+<PageTitle>Home · MMarcos RAG</PageTitle>
+
+<section class="action-grid">
+    @foreach (var card in _cards)
+    {
+        <a class="action-card" href="@card.Href">
+            <div class="action-copy">
+                <h2>@card.Title</h2>
+                <p>@card.Description</p>
+            </div>
+            <div class="action-icon" aria-hidden="true">@((MarkupString)card.IconSvg)</div>
+        </a>
+    }
+</section>
+
+<aside class="side-help">
+    <div class="help-block">
+        <h4>Get started</h4>
+        <ul>
+            <li>
+                <a href="ingestao">
+                    <span class="li-icon">⇪</span>
+                    <span>Ingerir documentos</span>
+                    <span class="ext">↗</span>
+                </a>
+            </li>
+            <li>
+                <a href="consulta">
+                    <span class="li-icon">⌕</span>
+                    <span>Executar consulta RAG</span>
+                    <span class="ext">↗</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://127.0.0.1:8000/openapi/v1.json" target="_blank" rel="noopener">
+                    <span class="li-icon">☰</span>
+                    <span>OpenAPI da API</span>
+                    <span class="ext">↗</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="help-block">
+        <h4>Help</h4>
+        <ul>
+            <li>
+                <a href="https://learn.microsoft.com/agent-framework/" target="_blank" rel="noopener">
+                    <span class="li-icon">?</span>
+                    <span>Microsoft Agent Framework</span>
+                    <span class="ext">↗</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://googleapis.github.io/dotnet-genai/" target="_blank" rel="noopener">
+                    <span class="li-icon">◎</span>
+                    <span>Google GenAI .NET</span>
+                    <span class="ext">↗</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</aside>
+
+@code {
+    private readonly List<ActionCard> _cards =
+    [
+        new("Ingest", "Indexe texto ou arquivos PDF/TXT na base vetorial.", "ingestao",
+            """<svg viewBox="0 0 32 32"><path d="M16 4v16.2l-5.6-5.6L9 16l7 7 7-7-1.4-1.4L18 20.2V4h-2zm-9 22v2h18v-2H7z" fill="currentColor"/></svg>"""),
+        new("Query", "Pergunte com grounding e telemetria FinOps.", "consulta",
+            """<svg viewBox="0 0 32 32"><path d="M14 4a10 10 0 1 0 6.3 17.7L26 27.4 27.4 26l-5.7-5.7A10 10 0 0 0 14 4zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16z" fill="currentColor"/></svg>"""),
+        new("Health", "Monitore disponibilidade do microsserviço RAG.", "",
+            """<svg viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 0 12 12A12 12 0 0 0 16 4zm-1 17-5-5 1.4-1.4L15 17.2l7.6-7.6L24 11z" fill="currentColor"/></svg>""")
+    ];
+
+    private sealed record ActionCard(string Title, string Description, string Href, string IconSvg);
+}

@@ -1,0 +1,151 @@
+@page "/ingestao"
+@inject RagApiClient Api
+@inject RecentActivityStore Activity
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>Ingestão · MMarcos RAG</PageTitle>
+
+<div class="page-title-row">
+    <div>
+        <h1 class="page-title">Ingest</h1>
+        <p class="page-sub">Chunking, embeddings e persistência na base vetorial.</p>
+    </div>
+</div>
+
+<section class="panel form-panel">
+    <h2 class="section-title">Text</h2>
+
+    <label class="field-label" for="docId">Documento ID</label>
+    <input id="docId" @bind="_documentoId" disabled="@_busyTexto" placeholder="ex.: politica_rh" />
+
+    <label class="field-label" for="conteudo">Conteúdo</label>
+    <textarea id="conteudo"
+              @bind="_conteudo"
+              @bind:event="oninput"
+              rows="8"
+              disabled="@_busyTexto"
+              placeholder="Cole aqui o conteúdo corporativo a indexar…"></textarea>
+
+    <div class="row">
+        <button class="btn primary"
+                disabled="@(_busyTexto || string.IsNullOrWhiteSpace(_documentoId) || string.IsNullOrWhiteSpace(_conteudo))"
+                @onclick="IngerirTextoAsync">
+            @(_busyTexto ? "Indexing…" : "Index text")
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_msgTexto))
+    {
+        <div class="banner success">@_msgTexto</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(_erroTexto))
+    {
+        <div class="banner error">@_erroTexto</div>
+    }
+</section>
+
+<section class="panel form-panel">
+    <h2 class="section-title">File (.pdf / .txt)</h2>
+
+    <InputFile OnChange="OnArquivoSelecionado" accept=".pdf,.txt,text/plain,application/pdf" disabled="@_busyArquivo" />
+
+    @if (!string.IsNullOrWhiteSpace(_nomeArquivo))
+    {
+        <p class="file-name">Selected: <strong>@_nomeArquivo</strong></p>
+    }
+
+    <div class="row">
+        <button class="btn primary"
+                disabled="@(_busyArquivo || _arquivo is null)"
+                @onclick="IngerirArquivoAsync">
+            @(_busyArquivo ? "Uploading…" : "Index file")
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_msgArquivo))
+    {
+        <div class="banner success">@_msgArquivo</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(_erroArquivo))
+    {
+        <div class="banner error">@_erroArquivo</div>
+    }
+</section>
+
+@code {
+    private string _documentoId = string.Empty;
+    private string _conteudo = string.Empty;
+    private bool _busyTexto;
+    private string? _msgTexto;
+    private string? _erroTexto;
+
+    private IBrowserFile? _arquivo;
+    private string? _nomeArquivo;
+    private bool _busyArquivo;
+    private string? _msgArquivo;
+    private string? _erroArquivo;
+
+    private async Task IngerirTextoAsync()
+    {
+        _busyTexto = true;
+        _msgTexto = null;
+        _erroTexto = null;
+
+        try
+        {
+            var id = _documentoId.Trim();
+            var result = await Api.IngerirTextoAsync(new IngestaoRequest
+            {
+                DocumentoId = id,
+                Conteudo = _conteudo
+            });
+
+            Activity.Add(result.DocumentoId, "ingestão");
+            _msgTexto = $"{result.Mensagem} ({result.ChunksSalvos} chunks · {result.DocumentoId})";
+        }
+        catch (Exception ex)
+        {
+            _erroTexto = ex.Message;
+        }
+        finally
+        {
+            _busyTexto = false;
+        }
+    }
+
+    private void OnArquivoSelecionado(InputFileChangeEventArgs e)
+    {
+        _arquivo = e.File;
+        _nomeArquivo = e.File.Name;
+        _msgArquivo = null;
+        _erroArquivo = null;
+    }
+
+    private async Task IngerirArquivoAsync()
+    {
+        if (_arquivo is null)
+        {
+            return;
+        }
+
+        _busyArquivo = true;
+        _msgArquivo = null;
+        _erroArquivo = null;
+
+        try
+        {
+            await using var stream = _arquivo.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+            var result = await Api.IngerirArquivoAsync(stream, _arquivo.Name, _arquivo.ContentType);
+            Activity.Add(result.DocumentoId, "arquivo");
+            _msgArquivo = $"{result.Mensagem} ({result.ChunksSalvos} chunks · {result.DocumentoId})";
+        }
+        catch (Exception ex)
+        {
+            _erroArquivo = ex.Message;
+        }
+        finally
+        {
+            _busyArquivo = false;
+        }
+    }
+}

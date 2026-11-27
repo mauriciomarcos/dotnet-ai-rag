@@ -1,0 +1,22 @@
+﻿@ApiRag_HostAddress = http://127.0.0.1:8000
+
+### Health
+GET {{ApiRag_HostAddress}}/health
+
+### Ingestão textual
+POST {{ApiRag_HostAddress}}/ingest
+Content-Type: application/json
+
+{
+  "documento_id": "politica_ti",
+  "conteudo": "Política de Segurança de TI 2026: Todo colaborador deve trocar a senha de rede a cada 90 dias. A nova credencial precisa ter no mínimo 12 caracteres."
+}
+
+### Consulta RAG
+POST {{ApiRag_HostAddress}}/query
+Content-Type: application/json
+
+{
+  "pergunta": "Qual a regra para troca de senha?",
+  "top_k": 3
+}

@@ -1,0 +1,90 @@
+﻿@inherits LayoutComponentBase
+@inject RagApiClient Api
+@implements IDisposable
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="header-left">
+            <a class="product" href="">
+                <span class="product-name">MMarcos RAG</span>
+                <span class="product-sep">|</span>
+                <span class="product-area">Knowledge Manager</span>
+            </a>
+        </div>
+
+        <div class="header-right">
+            <span class="org">Organization: <strong>mmarcos-labs</strong></span>
+            <span class="header-chip @(_online ? "ok" : "bad")" title="Status da API">
+                <span class="chip-dot"></span>
+                @_statusLabel
+            </span>
+            <button class="icon-btn" type="button" title="Ajuda" aria-label="Ajuda">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2zm0 24a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 16 26zm1.8-7.2-.5.3V21h-2.6v-3.4l1.7-1a3.4 3.4 0 1 0-5.2-2.9h-2.6a6 6 0 1 1 9.2 5.1z" fill="currentColor"/></svg>
+            </button>
+            <button class="icon-btn avatar" type="button" title="Usuário" aria-label="Usuário">MM</button>
+        </div>
+    </header>
+
+    <div class="app-body">
+        <SideNav />
+        <main class="app-content">
+            @Body
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ocorreu um erro inesperado.
+    <a href="." class="reload">Recarregar</a>
+    <span class="dismiss">×</span>
+</div>
+
+@code {
+    private bool _online;
+    private string _statusLabel = "checking…";
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _cts = new CancellationTokenSource();
+        await AtualizarStatusAsync();
+        _ = MonitorarAsync(_cts.Token);
+    }
+
+    private async Task MonitorarAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(12));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await AtualizarStatusAsync();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task AtualizarStatusAsync()
+    {
+        try
+        {
+            var health = await Api.GetHealthAsync();
+            _online = string.Equals(health.Status, "online", StringComparison.OrdinalIgnoreCase);
+            _statusLabel = _online ? "API online" : health.Status;
+        }
+        catch
+        {
+            _online = false;
+            _statusLabel = "API offline";
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

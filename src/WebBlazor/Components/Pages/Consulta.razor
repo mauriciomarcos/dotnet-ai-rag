@@ -1,0 +1,101 @@
+@page "/consulta"
+@inject RagApiClient Api
+@inject RecentActivityStore Activity
+
+<PageTitle>Consulta · MMarcos RAG</PageTitle>
+
+<div class="page-title-row">
+    <div>
+        <h1 class="page-title">Query</h1>
+        <p class="page-sub">Consulta semântica com grounding via Microsoft Agent Framework.</p>
+    </div>
+</div>
+
+<section class="panel form-panel">
+    <label class="field-label" for="pergunta">Pergunta</label>
+    <textarea id="pergunta"
+              @bind="_pergunta"
+              @bind:event="oninput"
+              rows="4"
+              placeholder="Ex.: Qual a regra para troca de senha?"
+              disabled="@_busy"></textarea>
+
+    <div class="row">
+        <label class="field-label inline" for="topk">Top K</label>
+        <input id="topk" type="number" min="1" max="20" @bind="_topK" disabled="@_busy" />
+        <button class="btn primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_pergunta))" @onclick="ConsultarAsync">
+            @(_busy ? "Running…" : "Run query")
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_erro))
+    {
+        <div class="banner error">@_erro</div>
+    }
+</section>
+
+@if (_resposta is not null)
+{
+    <section class="panel" @key="_resposta.Resposta">
+        <h2 class="section-title">Answer</h2>
+        <p class="answer">@_resposta.Resposta</p>
+
+        @if (_resposta.FontesConsultadas.Count > 0)
+        {
+            <h3 class="section-title">Sources</h3>
+            <ol class="sources">
+                @foreach (var fonte in _resposta.FontesConsultadas)
+                {
+                    <li><pre>@fonte</pre></li>
+                }
+            </ol>
+        }
+
+        <h3 id="metricas" class="section-title">Metrics</h3>
+        <pre class="metrics">@_metricasFormatadas</pre>
+    </section>
+}
+
+@code {
+    private string _pergunta = string.Empty;
+    private int _topK = 3;
+    private bool _busy;
+    private string? _erro;
+    private RespostaRag? _resposta;
+    private string _metricasFormatadas = string.Empty;
+
+    private async Task ConsultarAsync()
+    {
+        _busy = true;
+        _erro = null;
+        _resposta = null;
+        _metricasFormatadas = string.Empty;
+
+        try
+        {
+            var pergunta = _pergunta.Trim();
+            _resposta = await Api.ConsultarAsync(new PerguntaRequest
+            {
+                Pergunta = pergunta,
+                TopK = Math.Clamp(_topK, 1, 20)
+            });
+
+            Activity.Add($"Consulta · {Truncate(pergunta, 48)}", "consulta");
+
+            _metricasFormatadas = _resposta.Metricas.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null
+                ? "{}"
+                : JsonSerializer.Serialize(_resposta.Metricas, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (Exception ex)
+        {
+            _erro = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string Truncate(string value, int max)
+        => value.Length <= max ? value : value[..(max - 1)] + "…";
+}
