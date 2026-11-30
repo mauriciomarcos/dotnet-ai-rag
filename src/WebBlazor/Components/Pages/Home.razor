@@ -1,4 +1,5 @@
 ﻿@page "/"
+@inject RagApiClient Api
 
 <PageTitle>Home · MMarcos RAG</PageTitle>
 
@@ -12,6 +13,25 @@
             </div>
             <div class="action-icon" aria-hidden="true">@((MarkupString)card.IconSvg)</div>
         </a>
+    }
+</section>
+
+<section class="panel form-panel admin-panel">
+    <h2 class="section-title">Administração</h2>
+    <p class="page-sub">Remove todos os registros vetorizados da base local.</p>
+    <div class="row">
+        <button class="btn danger" type="button" disabled="@_busy" @onclick="AbrirConfirmacao">
+            Reset Banco de Dados
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_mensagem))
+    {
+        <div class="banner success">@_mensagem</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(_erro))
+    {
+        <div class="banner error">@_erro</div>
     }
 </section>
 
@@ -64,7 +84,28 @@
     </div>
 </aside>
 
+@if (_mostrarConfirmacao)
+{
+    <div class="modal-backdrop" @onclick="CancelarReset">
+        <div class="modal-dialog" @onclick:stopPropagation="true" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+            <h3 id="reset-title">Reset Banco de Dados</h3>
+            <p>Tem certeza que deseja apagar todos os registros vetorizados? Esta operação não pode ser desfeita.</p>
+            <div class="modal-actions">
+                <button class="btn ghost" type="button" disabled="@_busy" @onclick="CancelarReset">Cancelar</button>
+                <button class="btn danger" type="button" disabled="@_busy" @onclick="ConfirmarResetAsync">
+                    @(_busy ? "Resetando…" : "Sim")
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
+    private bool _mostrarConfirmacao;
+    private bool _busy;
+    private string? _mensagem;
+    private string? _erro;
+
     private readonly List<ActionCard> _cards =
     [
         new("Ingest", "Indexe texto ou arquivos PDF/TXT na base vetorial.", "ingestao",
@@ -74,6 +115,46 @@
         new("Health", "Monitore disponibilidade do microsserviço RAG.", "",
             """<svg viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 0 12 12A12 12 0 0 0 16 4zm-1 17-5-5 1.4-1.4L15 17.2l7.6-7.6L24 11z" fill="currentColor"/></svg>""")
     ];
+
+    private void AbrirConfirmacao()
+    {
+        _mensagem = null;
+        _erro = null;
+        _mostrarConfirmacao = true;
+    }
+
+    private void CancelarReset()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _mostrarConfirmacao = false;
+    }
+
+    private async Task ConfirmarResetAsync()
+    {
+        _busy = true;
+        _erro = null;
+        _mensagem = null;
+
+        try
+        {
+            var resultado = await Api.ResetarBaseAsync();
+            _mensagem = $"{resultado.Mensagem} ({resultado.RegistrosRemovidos} registros removidos)";
+            _mostrarConfirmacao = false;
+        }
+        catch (Exception ex)
+        {
+            _erro = ex.Message;
+            _mostrarConfirmacao = false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 
     private sealed record ActionCard(string Title, string Description, string Href, string IconSvg);
 }

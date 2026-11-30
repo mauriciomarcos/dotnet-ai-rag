@@ -1,12 +1,8 @@
-﻿using System.Text;
+﻿using ApiRag.Interfaces.Services;
+using System.Text;
 using UglyToad.PdfPig;
 
 namespace ApiRag.Services;
-
-public interface IDocumentExtractionService
-{
-    string ExtrairTexto(string nomeArquivo, byte[] conteudoBytes);
-}
 
 public sealed class DocumentExtractionService : IDocumentExtractionService
 {

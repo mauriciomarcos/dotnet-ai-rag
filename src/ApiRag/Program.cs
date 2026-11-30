@@ -1,4 +1,6 @@
 ﻿using ApiRag.Configuration;
+using ApiRag.Interfaces.Services;
+using ApiRag.Mcp;
 using ApiRag.Models;
 using ApiRag.Services;
 using DotNetEnv;
@@ -52,6 +54,11 @@ builder.Services.AddSingleton<IChunkingService, ChunkingService>();
 builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 builder.Services.AddSingleton<IVectorStore, PersistentVectorStore>();
 builder.Services.AddSingleton<IRagService, RagService>();
+
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<RagMcpTools>();
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -138,8 +145,30 @@ app.MapPost("/query", async (PerguntaRequest dados, IRagService ragService, Canc
 })
     .WithTags("Consulta")
     .WithSummary("Realiza pergunta com contexto ancorado e telemetria completa");
+
+app.MapPost("/reset", async (IRagService ragService, CancellationToken ct) =>
+{
+    try
+    {
+        var removidos = await ragService.ResetarBaseAsync(ct);
+        return Results.Ok(new
+        {
+            mensagem = "Base vetorial resetada com sucesso!",
+            registros_removidos = removidos
+        });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(
+            detail: $"Erro interno ao resetar a base: {ex.Message}",
+            statusCode: StatusCodes.Status500InternalServerError);
+    }
+})
+    .WithTags("Administração")
+    .WithSummary("Remove todos os registros da base vetorial");
 #endregion
 
+app.MapMcp("/mcp");
 app.Run();
 
 #region | Métodos Configurações |

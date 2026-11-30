@@ -1,13 +1,9 @@
 ﻿using ApiRag.Configuration;
+using ApiRag.Interfaces.Services;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 
 namespace ApiRag.Services;
-
-public interface IEmbeddingService
-{
-    Task<IReadOnlyList<float[]>> GerarEmbeddingsAsync(IReadOnlyList<string> textos, double? pausaSegundos = null, CancellationToken cancellationToken = default);
-}
 
 public sealed class EmbeddingService : IEmbeddingService
 {

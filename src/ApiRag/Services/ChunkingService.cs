@@ -1,12 +1,8 @@
 ﻿using ApiRag.Configuration;
+using ApiRag.Interfaces.Services;
 using Microsoft.Extensions.Options;
 
 namespace ApiRag.Services;
-
-public interface IChunkingService
-{
-    IReadOnlyList<string> FazerChunking(string texto, int? chunkSize = null, int? overlap = null);
-}
 
 public sealed class ChunkingService(IOptions<RagOptions> options) : IChunkingService
 {

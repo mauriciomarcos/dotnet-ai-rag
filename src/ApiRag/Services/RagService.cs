@@ -1,4 +1,5 @@
 ﻿using ApiRag.Configuration;
+using ApiRag.Interfaces.Services;
 using ApiRag.Models;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
@@ -7,12 +8,6 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 
 namespace ApiRag.Services;
-
-public interface IRagService
-{
-    Task<int> IngerirDocumentoAsync(string documentoId, string conteudo, CancellationToken cancellationToken = default);
-    Task<RespostaRag> ConsultarAsync(string pergunta, int topK, CancellationToken cancellationToken = default);
-}
 
 public sealed class RagService : IRagService
 {
@@ -218,6 +213,14 @@ public sealed class RagService : IRagService
                 ["custo_estimado_usd"] = custoTotalUsd
             }
         };
+    }
+
+    public async Task<int> ResetarBaseAsync(CancellationToken cancellationToken = default)
+    {
+        var removidos = await _vectorStore.ClearAsync(cancellationToken);
+        _logger.LogInformation("Base vetorial resetada. Registros removidos: {Removidos}.", removidos);
+
+        return removidos;
     }
 
     private static double ElapsedMs(long startTimestamp) => Math.Round(Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds, 2);

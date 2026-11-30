@@ -304,6 +304,65 @@ input:focus {
     filter: brightness(1.08);
 }
 
+.btn.danger {
+    background: var(--danger);
+    color: #1a1a1a;
+}
+
+.btn.danger:not(:disabled):hover {
+    filter: brightness(1.08);
+}
+
+.btn.ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn.ghost:not(:disabled):hover {
+    background: var(--surface-hover);
+}
+
+.admin-panel {
+    margin-bottom: 1.5rem;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: grid;
+    place-items: center;
+    z-index: 50;
+    padding: 1rem;
+}
+
+.modal-dialog {
+    width: min(420px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.15rem 1.2rem 1.2rem;
+}
+
+.modal-dialog h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.65rem;
+}
+
+.modal-dialog p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+}
+
 .banner {
     margin-top: 1rem;
     padding: 0.75rem 0.85rem;

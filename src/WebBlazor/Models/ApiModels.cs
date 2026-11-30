@@ -54,6 +54,15 @@ public sealed class RespostaRag
     public JsonElement Metricas { get; set; }
 }
 
+public sealed class RespostaReset
+{
+    [JsonPropertyName("mensagem")]
+    public string Mensagem { get; set; } = string.Empty;
+
+    [JsonPropertyName("registros_removidos")]
+    public int RegistrosRemovidos { get; set; }
+}
+
 public sealed class ApiError
 {
     [JsonPropertyName("detail")]

@@ -50,6 +50,12 @@ public sealed class RagApiClient(HttpClient http, ILogger<RagApiClient> logger)
         return await ReadOrThrowAsync<RespostaRag>(response, cancellationToken);
     }
 
+    public async Task<RespostaReset> ResetarBaseAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await http.PostAsync("reset", content: null, cancellationToken);
+        return await ReadOrThrowAsync<RespostaReset>(response, cancellationToken);
+    }
+
     private async Task<T> ReadOrThrowAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         if (response.IsSuccessStatusCode)

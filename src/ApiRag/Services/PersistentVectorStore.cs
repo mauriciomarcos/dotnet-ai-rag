@@ -1,17 +1,10 @@
 ﻿using ApiRag.Configuration;
+using ApiRag.Interfaces.Services;
 using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace ApiRag.Services;
-
-public interface IVectorStore
-{
-    Task UpsertAsync(IEnumerable<VectorRecord> records, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<VectorSearchHit>> QueryAsync(float[] queryEmbedding, int topK, CancellationToken cancellationToken = default);
-
-    int Count { get; }
-}
 
 /// <summary>
 /// Store vetorial local persistente (equivalente didático ao ChromaDB PersistentClient com distância de cosseno).
@@ -77,6 +70,22 @@ public sealed class PersistentVectorStore : IVectorStore
             .ToList();
 
         return Task.FromResult<IReadOnlyList<VectorSearchHit>>(hits);
+    }
+
+    public async Task<int> ClearAsync(CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            var removidos = _records.Count;
+            _records.Clear();
+            await PersistAsync(cancellationToken);
+            return removidos;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private void LoadFromDisk()
