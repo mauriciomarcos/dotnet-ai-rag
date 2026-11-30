@@ -11,6 +11,9 @@
 *.sln.docstates
 *.env
 
+# Cursor IDE
+.cursor/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
